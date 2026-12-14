@@ -1,7 +1,6 @@
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third-party and are governed by
-# separate terms of service, privacy policy, and support
-# documentation.
+# Checks every year folder (2024, 2026, ...) on each push and pull request.
+# New years are picked up automatically: any top-level folder named with four
+# digits is treated as a year with its own Dart package.
 
 name: Dart
 
@@ -12,34 +11,69 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
+  # Lists the year folders, e.g. ["2024","2026"], for the job below.
+  years:
     runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.find.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: find
+        run: echo "list=$(ls -d [0-9][0-9][0-9][0-9] | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  # One job per year, so each year passes or fails on its own.
+  check:
+    needs: years
+    name: ${{ matrix.year }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        year: ${{ fromJSON(needs.years.outputs.list) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.year }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      # Note: This workflow uses the latest stable version of the Dart SDK.
-      # You can specify other versions if desired, see documentation here:
-      # https://github.com/dart-lang/setup-dart/blob/main/README.md
-      # - uses: dart-lang/setup-dart@v1
+      # Pinned to a specific commit of the official setup action.
       - uses: dart-lang/setup-dart@9a04e6d73cca37bd455e0608d7e5092f881fd603
 
       - name: Install dependencies
         run: dart pub get
 
-      # Uncomment this step to verify the use of 'dart format' on each commit.
-      # - name: Verify formatting
-      #   run: dart format --output=none --set-exit-if-changed .
-
-      # Consider passing '--fatal-infos' for slightly stricter analysis.
-      - name: Analyze project source
+      - name: Analyze
         run: dart analyze
 
-      # Your project will need to have tests in test/ and a dependency on
-      # package:test for this step to succeed. Note that Flutter projects will
-      # want to change this to 'flutter test'.
+      # Years laid out as a package with tests (2024).
       - name: Run tests
+        if: hashFiles(format('{0}/test/**', matrix.year)) != ''
         run: dart test
-      
+
+      # Years with a single program that runs every day (2024).
       - name: Run program
+        if: hashFiles(format('{0}/bin/**', matrix.year)) != ''
         run: dart run
+
+      # Years with one folder per day (2026 onwards): run each day's checker,
+      # or its solution on the example if it has no checker. Puzzle inputs
+      # aren't committed, so only examples are used.
+      - name: Check each day
+        if: hashFiles(format('{0}/day*/solution.dart', matrix.year)) != ''
+        run: |
+          failed=""
+          for day in day*/; do
+            day="${day%/}"
+            echo "::group::$day"
+            if [ -f "$day/check_examples.dart" ]; then
+              (cd "$day" && dart run check_examples.dart) || failed="$failed $day"
+            elif [ -f "$day/example.txt" ]; then
+              (cd "$day" && dart run solution.dart example.txt) || failed="$failed $day"
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::Failed:$failed"
+            exit 1
+          fi
