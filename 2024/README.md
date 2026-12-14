@@ -24,7 +24,7 @@ dart --version
 Next, clone this repository and let the Advent of Code festivities begin:
 ```bash
 git clone https://github.com/louisphilip/advent-of-code.git
-cd advent-of-code
+cd advent-of-code/2024
 ```
 
 ### Step 3: Install Dependencies (if any)
@@ -35,7 +35,7 @@ dart pub get
 
 ## 🎮 How to Play
 
-Each day’s challenge lives in its own little folder (how cute, right?). To solve a challenge, simply navigate to the folder of the day and run the solution.
+Each day’s challenge lives in its own little file (how cute, right?). To solve them, run the program from the `2024` folder.
 
 For example, if you're feeling lucky and want to solve any day’s puzzle, you’ll run:
 ```bash
@@ -55,7 +55,7 @@ Each day’s brain-buster is housed in its very own file under the `lib` folder 
 Here’s a peek inside the magical land of folders:
 
 ```
-advent-of-code/
+2024/
 ├── lib/
 │   ├── day01.dart
 │   ├── day02.dart
@@ -78,7 +78,7 @@ I’m all about collaboration! If you think you’ve got a cooler way to solve a
 
 ## 📝 License
 
-This code is as free as the Christmas spirit — licensed under the MIT License. See the [LICENSE](LICENSE) file for all the legal stuff, though I promise it’s not as fun as solving the puzzles! 😜
+This code is as free as the Christmas spirit — licensed under the Apache License 2.0. See the [LICENSE](../LICENSE) file for all the legal stuff, though I promise it’s not as fun as solving the puzzles! 😜
 
 ---
 
