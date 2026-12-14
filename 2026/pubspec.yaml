@@ -1,0 +1,8 @@
+name: advent_of_code_2026
+description: Advent of Code 2026 solutions in Dart, one folder per day.
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+dev_dependencies:
+  lints: ^6.1.0

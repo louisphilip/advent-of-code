@@ -19,7 +19,8 @@ dart run solution.dart          # solves input.txt
 dart run check_examples.dart    # checks against the examples
 ```
 
-Only the Dart SDK is needed; the solutions use no packages.
+Only the Dart SDK is needed to run them. The one package, `lints`, is only used
+by `dart analyze`.
 
 ## Days
 

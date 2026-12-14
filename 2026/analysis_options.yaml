@@ -1,0 +1,2 @@
+# The same recommended lint rules as the 2024 project.
+include: package:lints/recommended.yaml
